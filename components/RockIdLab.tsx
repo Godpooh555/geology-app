@@ -4,8 +4,12 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Check, Eye, Flame, RotateCcw, Trophy, X } from "lucide-react";
 import { ROCK_TYPES, ROCK_TYPE_INFO, SPECIMENS, type RockType, type Specimen } from "@/data/rockLabData";
 
+import { Glossed } from "@/components/GlossaryTerm";
+
 type Phase = "type" | "name" | "result";
 const MAX_POINTS = SPECIMENS.length * 5; // 1 (type) + 2 (name) + 2 (bonus for 1 clue)
+
+const item = { hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0 } };
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -83,10 +87,12 @@ export default function RockIdLab() {
     };
   };
 
+  const fb = phase === "result" && s ? feedback() : null;
+
   const stat = "rounded-xl border border-limestone-300 px-4 py-2 dark:border-slate-850";
 
   return (
-    <section id="identify-lab" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-16">
+    <section id="identify-lab" className="mx-auto max-w-6xl scroll-mt-28 px-5 py-16">
       <h2 className="font-display text-3xl font-bold sm:text-4xl">Identify that rock</h2>
       <p className="mt-3 max-w-prose leading-relaxed opacity-80">
         A mystery specimen sits on your bench. Unlock clues one at a time, name its family, then name the rock.
@@ -119,11 +125,12 @@ export default function RockIdLab() {
       ) : (
         <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.2fr]">
           {/* Specimen + clues */}
-          <div className="rounded-2xl border border-limestone-300 p-4 dark:border-slate-850">
+          <div className="min-w-0 rounded-2xl border border-limestone-300 p-4 dark:border-slate-850">
             <motion.div
               key={s.id}
               initial={{ opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1 }}
+              animate={{ opacity: 1, scale: 1, boxShadow: fb ? `0 0 0 4px ${fb.ok ? "#1F8A8A" : "#B5502F"}` : "0 0 0 0px rgba(0,0,0,0)" }}
+              transition={{ duration: 0.35 }}
               role="img"
               aria-label="Texture preview of the mystery specimen"
               className="h-48 rounded-xl border border-black/10 shadow-inner sm:h-60"
@@ -134,7 +141,7 @@ export default function RockIdLab() {
               <AnimatePresence initial={false}>
                 {s.visualClues.slice(0, clues).map((c, idx) => (
                   <motion.li key={`${s.id}-${idx}`} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="flex gap-2 overflow-hidden text-sm leading-snug">
-                    <Eye size={16} className="mt-0.5 shrink-0 text-mineral-500 dark:text-mineral-300" /> {c}
+                    <Eye size={16} className="mt-0.5 shrink-0 text-mineral-500 dark:text-mineral-300" /> <Glossed text={c} />
                   </motion.li>
                 ))}
               </AnimatePresence>
@@ -147,7 +154,7 @@ export default function RockIdLab() {
           </div>
 
           {/* Deduction steps */}
-          <div className="rounded-2xl border border-limestone-300 p-6 dark:border-slate-850" aria-live="polite">
+          <div className="min-w-0 rounded-2xl border border-limestone-300 p-6 dark:border-slate-850" aria-live="polite">
             <AnimatePresence mode="wait">
               {phase === "type" && (
                 <motion.div key="type" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }}>
@@ -177,25 +184,25 @@ export default function RockIdLab() {
                 </motion.div>
               )}
 
-              {phase === "result" && (() => {
-                const f = feedback();
-                return (
-                  <motion.div key="result" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-                    <p className={`flex items-start gap-2 font-display text-xl font-bold ${f.ok ? "text-mineral-700 dark:text-mineral-300" : "text-terracotta-500"}`}>
-                      {f.ok ? <Check className="mt-1 shrink-0" size={20} /> : <X className="mt-1 shrink-0" size={20} />} {f.head}
-                    </p>
-                    <p className="mt-2 leading-relaxed">{f.body}</p>
-                    <dl className="mt-4 space-y-3 text-sm">
-                      <div><dt className="font-semibold">How it formed</dt><dd className="opacity-80">{s.formationStory}</dd></div>
-                      <div><dt className="font-semibold">Where you meet it</dt><dd className="opacity-80">{s.realWorldUse}</dd></div>
-                    </dl>
-                    <p className="mt-4 text-sm font-semibold">+{earned} points this round</p>
-                    <button onClick={next} className="mt-4 inline-flex items-center gap-2 rounded-full bg-terracotta-500 px-5 py-2.5 font-semibold text-limestone-50 transition hover:bg-terracotta-600 active:scale-95">
-                      {i + 1 >= order.length ? "See results" : "Next specimen"} <ArrowRight size={16} />
-                    </button>
-                  </motion.div>
-                );
-              })()}
+              {phase === "result" && fb && (
+                <motion.div key="result" initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.09 } } }}>
+                  <motion.p variants={item} className={`flex items-start gap-2 font-display text-xl font-bold ${fb.ok ? "text-mineral-700 dark:text-mineral-300" : "text-terracotta-500"}`}>
+                    <motion.span initial={{ scale: 0, rotate: -45 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 400, damping: 14 }} className="mt-1 inline-flex shrink-0">
+                      {fb.ok ? <Check size={20} /> : <X size={20} />}
+                    </motion.span>
+                    {fb.head}
+                  </motion.p>
+                  <motion.p variants={item} className="mt-2 leading-relaxed"><Glossed text={fb.body} /></motion.p>
+                  <motion.dl variants={item} className="mt-4 space-y-3 text-sm">
+                    <div><dt className="font-semibold">How it formed</dt><dd className="opacity-80"><Glossed text={s.formationStory} /></dd></div>
+                    <div><dt className="font-semibold">Where you meet it</dt><dd className="opacity-80">{s.realWorldUse}</dd></div>
+                  </motion.dl>
+                  <motion.p variants={item} className="mt-4 text-sm font-semibold">+{earned} points this round</motion.p>
+                  <motion.button variants={item} onClick={next} className="mt-4 inline-flex items-center gap-2 rounded-full bg-terracotta-500 px-5 py-2.5 font-semibold text-limestone-50 transition hover:bg-terracotta-600 active:scale-95">
+                    {i + 1 >= order.length ? "See results" : "Next specimen"} <ArrowRight size={16} />
+                  </motion.button>
+                </motion.div>
+              )}
             </AnimatePresence>
           </div>
         </div>

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Lightbulb } from "lucide-react";
 import { FIELD_GUIDES, type DiagramId } from "@/data/rockLabData";
+import { Glossed } from "@/components/GlossaryTerm";
 
 const MOHS = ["Talc", "Gypsum", "Calcite", "Fluorite", "Apatite", "Orthoclase", "Quartz", "Topaz", "Corundum", "Diamond"];
 
@@ -84,14 +85,25 @@ function MohsDiagram() {
 
 const DIAGRAMS: Record<DiagramId, () => React.JSX.Element> = { strata: StrataDiagram, tectonics: TectonicsDiagram, mohs: MohsDiagram };
 
+const slide = {
+  enter: (d: number) => ({ opacity: 0, x: d * 32 }),
+  center: { opacity: 1, x: 0 },
+  exit: (d: number) => ({ opacity: 0, x: d * -32 }),
+};
+
 export default function FieldGuides() {
-  const [active, setActive] = useState(FIELD_GUIDES[0].id);
+  const [[active, dir], setTab] = useState<[string, number]>([FIELD_GUIDES[0].id, 1]);
   const g = FIELD_GUIDES.find((x) => x.id === active)!;
   const Diagram = DIAGRAMS[g.diagram];
+  const select = (id: string) => {
+    const from = FIELD_GUIDES.findIndex((x) => x.id === active);
+    const to = FIELD_GUIDES.findIndex((x) => x.id === id);
+    if (from !== to) setTab([id, to > from ? 1 : -1]);
+  };
   const List = g.ordered ? "ol" : "ul";
 
   return (
-    <section id="field-guides" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-16">
+    <section id="field-guides" className="mx-auto max-w-6xl scroll-mt-28 px-5 py-16">
       <h2 className="font-display text-3xl font-bold sm:text-4xl">Field guides</h2>
       <p className="mt-3 max-w-prose leading-relaxed opacity-80">Three big ideas, explained in under two minutes each.</p>
 
@@ -103,7 +115,7 @@ export default function FieldGuides() {
             id={`tab-${x.id}`}
             aria-selected={active === x.id}
             aria-controls={`panel-${x.id}`}
-            onClick={() => setActive(x.id)}
+            onClick={() => select(x.id)}
             className={`relative shrink-0 rounded-full border px-5 py-2 text-sm font-medium transition ${
               active === x.id ? "border-transparent text-limestone-50" : "border-limestone-300 hover:border-mineral-500 dark:border-slate-850 dark:hover:border-mineral-300"
             }`}
@@ -114,35 +126,37 @@ export default function FieldGuides() {
         ))}
       </div>
 
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait" custom={dir} initial={false}>
         <motion.div
           key={g.id}
+          custom={dir}
           role="tabpanel"
           id={`panel-${g.id}`}
           aria-labelledby={`tab-${g.id}`}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.2 }}
+          variants={slide}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={{ duration: 0.28, ease: "easeOut" }}
           className="mt-6 grid gap-6 lg:grid-cols-[1fr_1fr]"
         >
-          <div className="rounded-2xl border border-limestone-300 p-6 dark:border-slate-850">
-            <h3 className="font-display text-2xl font-bold">{g.title}</h3>
-            <p className="mt-2 leading-relaxed">{g.tagline}</p>
+          <div className="min-w-0 rounded-2xl border border-limestone-300 p-6 dark:border-slate-850">
+            <h3 className="font-display text-2xl font-bold"><Glossed text={g.title} /></h3>
+            <p className="mt-2 leading-relaxed"><Glossed text={g.tagline} /></p>
             <p className="mt-3 flex gap-2 rounded-lg bg-mineral-500/10 p-3 text-sm text-mineral-700 dark:text-mineral-300">
-              <Lightbulb size={18} className="mt-0.5 shrink-0" /> {g.analogy}
+              <Lightbulb size={18} className="mt-0.5 shrink-0" /> <Glossed text={g.analogy} />
             </p>
             <List className={`mt-5 space-y-4 ${g.ordered ? "list-decimal pl-5 marker:font-bold marker:text-terracotta-500" : ""}`}>
-              {g.points.map((p) => (
-                <li key={p.title} className={g.ordered ? "" : "border-l-4 border-terracotta-400 pl-4"}>
-                  <b>{p.title}.</b> <span className="opacity-80">{p.text}</span>
-                </li>
+              {g.points.map((p, idx) => (
+                <motion.li key={p.title} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 + idx * 0.06 }} className={g.ordered ? "" : "border-l-4 border-terracotta-400 pl-4"}>
+                  <b>{p.title}.</b> <span className="opacity-80"><Glossed text={p.text} /></span>
+                </motion.li>
               ))}
             </List>
             <p className="mt-5 text-sm font-semibold text-terracotta-500">{g.takeaway}</p>
           </div>
 
-          <div className="self-start rounded-2xl border border-limestone-300 bg-limestone-100 p-4 dark:border-slate-850 dark:bg-slate-850/60">
+          <div className="min-w-0 self-start rounded-2xl border border-limestone-300 bg-limestone-100 p-4 dark:border-slate-850 dark:bg-slate-850/60">
             <Diagram />
           </div>
         </motion.div>

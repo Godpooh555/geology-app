@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Flame, Layers, Lightbulb, MapPin, Snowflake, Wind, type LucideIcon } from "lucide-react";
+import { Glossed } from "@/components/GlossaryTerm";
 import { PROCESSES, ROCKS, type ProcessId, type RockId } from "@/data/rockCycle";
 
 const ICONS: Record<ProcessId, LucideIcon> = { cooling: Snowflake, weathering: Wind, heatPressure: Layers, melting: Flame };
@@ -43,7 +44,7 @@ export default function RockCycle() {
   const panelAnim = { initial: { opacity: 0, x: 16 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -16 }, transition: { duration: 0.2 } };
 
   return (
-    <section id="rock-cycle" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-16">
+    <section id="rock-cycle" className="mx-auto max-w-6xl scroll-mt-28 px-5 py-16">
       <h2 className="font-display text-3xl font-bold sm:text-4xl">The rock cycle simulator</h2>
       <p className="mt-3 max-w-prose leading-relaxed opacity-80">
         No rock is permanent. Pick a process to see which rocks it connects, or tap a rock to learn what it is.
@@ -70,7 +71,7 @@ export default function RockCycle() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-        <div className="rounded-2xl border border-limestone-300 bg-limestone-100 p-2 dark:border-slate-850 dark:bg-slate-850/60">
+        <div className="min-w-0 rounded-2xl border border-limestone-300 bg-limestone-100 p-2 dark:border-slate-850 dark:bg-slate-850/60">
           <svg viewBox="0 0 600 420" className="w-full" role="img" aria-label="Diagram of the rock cycle">
             <defs>
               {[ON, OFF].map((c) => (
@@ -125,21 +126,21 @@ export default function RockCycle() {
           </svg>
         </div>
 
-        <div className="min-h-[22rem] rounded-2xl border border-limestone-300 p-6 dark:border-slate-850" aria-live="polite">
+        <div className="min-w-0 min-h-[22rem] rounded-2xl border border-limestone-300 p-6 dark:border-slate-850" aria-live="polite">
           <AnimatePresence mode="wait">
             {activeProcess ? (
               <motion.div key={activeProcess.id} {...panelAnim}>
-                <h3 className="font-display text-2xl font-bold">{activeProcess.label}</h3>
-                <p className="mt-2 leading-relaxed">{activeProcess.tagline}</p>
+                <h3 className="font-display text-2xl font-bold"><Glossed text={activeProcess.label} /></h3>
+                <p className="mt-2 leading-relaxed"><Glossed text={activeProcess.tagline} /></p>
                 <p className="mt-3 flex gap-2 rounded-lg bg-mineral-500/10 p-3 text-sm text-mineral-700 dark:text-mineral-300">
-                  <Lightbulb size={18} className="mt-0.5 shrink-0" /> {activeProcess.analogy}
+                  <Lightbulb size={18} className="mt-0.5 shrink-0" /> <Glossed text={activeProcess.analogy} />
                 </p>
                 <ul className="mt-5 space-y-4">
                   {activeProcess.transitions.map((t) => (
                     <li key={`${t.from}-${t.to}`} className="border-l-4 pl-4" style={{ borderColor: ROCKS[t.to].fill }}>
                       <p className="font-semibold">{ROCKS[t.from].label} → {ROCKS[t.to].label}</p>
                       <p className="mt-1 flex gap-2 text-sm opacity-80">
-                        <MapPin size={16} className="mt-0.5 shrink-0 text-terracotta-500" /> {t.example}
+                        <MapPin size={16} className="mt-0.5 shrink-0 text-terracotta-500" /> <Glossed text={t.example} />
                       </p>
                     </li>
                   ))}
@@ -148,7 +149,7 @@ export default function RockCycle() {
             ) : activeRock ? (
               <motion.div key={activeRock.id} {...panelAnim}>
                 <h3 className="font-display text-2xl font-bold">{activeRock.label}</h3>
-                <p className="mt-2 leading-relaxed">{activeRock.blurb}</p>
+                <p className="mt-2 leading-relaxed"><Glossed text={activeRock.blurb} /></p>
                 <p className="mt-5 text-sm font-semibold">Where you can see it</p>
                 <ul className="mt-2 space-y-1 text-sm opacity-80">
                   {activeRock.examples.map((ex) => (

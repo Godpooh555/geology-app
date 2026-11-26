@@ -20,12 +20,12 @@ export const ROCK_TYPE_INFO: Record<RockType, { blurb: string; why: string; colo
   },
   Sedimentary: {
     blurb: "Pressed from sand, mud and shells",
-    why: "Sedimentary rocks are squeezed and glued from loose material, so look for grains, tiny shells or thin layers.",
+    why: "Sedimentary rocks are squeezed and glued from loose material, so look for grains (these are clastic rocks), tiny shells or thin layers.",
     color: "#C98B5A",
   },
   Metamorphic: {
     blurb: "Baked and squeezed into something new",
-    why: "Metamorphic rocks were baked and squeezed without melting, so look for stripes, flat sheets or sugary crystals.",
+    why: "Metamorphic rocks were baked and squeezed without melting, so look for stripes or flat sheets (called foliation), or sugary crystals.",
     color: "#1F8A8A",
   },
 };
@@ -91,7 +91,7 @@ export const SPECIMENS: Specimen[] = [
         "radial-gradient(circle, #E9CB9C 0 1px, transparent 1.5px), radial-gradient(circle, #B88650 0 1px, transparent 1.5px), repeating-linear-gradient(0deg, transparent 0 18px, rgba(140,90,40,0.2) 18px 22px)",
       backgroundSize: "7px 7px, 11px 11px, auto",
     },
-    formationStory: "Beaches and desert dunes were buried, squeezed and cemented by minerals into solid rock.",
+    formationStory: "Beaches and desert dunes were buried, squeezed and cemented by minerals into a solid clastic rock.",
     realWorldUse: "Building stone for old cathedrals, and paving and garden walls.",
   },
   {
@@ -152,7 +152,7 @@ export const SPECIMENS: Specimen[] = [
       backgroundImage:
         "repeating-linear-gradient(80deg, rgba(255,255,255,0.07) 0 1px, transparent 1px 6px), linear-gradient(180deg, rgba(255,255,255,0.05), rgba(0,0,0,0.18))",
     },
-    formationStory: "Soft shale was squeezed so hard that its tiny mineral flakes lined up like pages in a book.",
+    formationStory: "Soft shale was squeezed so hard that its tiny mineral flakes lined up like pages in a book, a pattern called foliation.",
     realWorldUse: "Roof tiles, chalkboards and pool tables.",
   },
   {
@@ -200,11 +200,11 @@ export const FIELD_GUIDES: FieldGuide[] = [
   },
   {
     id: "tectonics", tab: "Plates", title: "Why Continents Move (Plate Tectonics)", diagram: "tectonics", ordered: false,
-    tagline: "Earth's outer shell is cracked into giant slabs that creep around.",
+    tagline: "Earth's outer shell is cracked into giant slabs called tectonic plates that creep around.",
     analogy: "Like a cracked eggshell floating on a slowly simmering pot.",
     points: [
       { title: "Pulling apart", text: "Magma rises into the gap and builds new crust, as in Iceland." },
-      { title: "Pushing together", text: "One plate crumples up into mountains or dives under the other, making volcanoes. The Himalayas and Andes are examples." },
+      { title: "Pushing together", text: "One plate crumples up into mountains or dives under the other (subduction), making volcanoes. The Himalayas and Andes are examples." },
       { title: "Sliding past", text: "Plates grind sideways and stick, then snap. This causes earthquakes along faults like the San Andreas." },
       { title: "Slow but sure", text: "Plates move a few centimeters a year, about as fast as your fingernails grow." },
     ],
