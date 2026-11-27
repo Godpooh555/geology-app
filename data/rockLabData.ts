@@ -1,5 +1,15 @@
-export type RockType = "Igneous" | "Sedimentary" | "Metamorphic";
-export const ROCK_TYPES: RockType[] = ["Igneous", "Sedimentary", "Metamorphic"];
+export type RockType = "Igneous" | "Sedimentary" | "Metamorphic" | "Mineral";
+export const ROCK_TYPES: RockType[] = ["Igneous", "Sedimentary", "Metamorphic", "Mineral"];
+
+/** Stable, filename-based Wikimedia Commons URLs (Special:FilePath redirects to the real file). */
+export const commonsUrl = (file: string, width = 900) =>
+  `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=${width}`;
+export const commonsPage = (file: string) => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file)}`;
+const photo = (file: string, credit: string) => ({
+  realImageUrl: commonsUrl(file),
+  photoCredit: `${credit}, via Wikimedia Commons`,
+  photoPage: commonsPage(file),
+});
 
 export interface Specimen {
   id: string;
@@ -7,6 +17,9 @@ export interface Specimen {
   rockType: RockType;
   visualClues: [string, string, string]; // easy -> giveaway
   tell: string; // short noun phrase used in feedback
+  realImageUrl: string;
+  photoCredit: string;
+  photoPage: string;
   cssPattern: { backgroundColor: string; backgroundImage: string; backgroundSize?: string };
   formationStory: string;
   realWorldUse: string;
@@ -28,11 +41,16 @@ export const ROCK_TYPE_INFO: Record<RockType, { blurb: string; why: string; colo
     why: "Metamorphic rocks were baked and squeezed without melting, so look for stripes or flat sheets (called foliation), or sugary crystals.",
     color: "#1F8A8A",
   },
+  Mineral: {
+    blurb: "One natural crystal with a fixed chemistry",
+    why: "A mineral is a single natural substance with its own crystal shape and chemistry, so look for crystal faces, one uniform color and tests like hardness, streak or cleavage.",
+    color: "#B8962E",
+  },
 };
 
 export const SPECIMENS: Specimen[] = [
   {
-    id: "granite", name: "Granite", rockType: "Igneous", tell: "large, visible, interlocking crystals",
+    id: "granite", ...photo("Montblanc_granite_phenocrysts.JPG", "Uploader's own photo, public domain per its file page"), name: "Granite", rockType: "Igneous", tell: "large, visible, interlocking crystals",
     visualClues: [
       "Light-colored with a salt-and-pepper look.",
       "You can see separate pink, white and black crystals, each about the size of a rice grain.",
@@ -48,7 +66,7 @@ export const SPECIMENS: Specimen[] = [
     realWorldUse: "Kitchen countertops, curbstones and monuments such as Mount Rushmore.",
   },
   {
-    id: "basalt", name: "Basalt", rockType: "Igneous", tell: "dark color with crystals too small to see",
+    id: "basalt", ...photo("Olivine_basalt2.jpg", "Siim Sepp, CC BY-SA 3.0"), name: "Basalt", rockType: "Igneous", tell: "dark color with crystals too small to see",
     visualClues: [
       "Very dark gray, almost black, and heavy for its size.",
       "The grains are too small to see, and a few tiny bubble holes may show.",
@@ -64,7 +82,7 @@ export const SPECIMENS: Specimen[] = [
     realWorldUse: "Road gravel, railway ballast and floor tiles.",
   },
   {
-    id: "obsidian", name: "Obsidian", rockType: "Igneous", tell: "glassy shine with no crystals",
+    id: "obsidian", ...photo("Obsidian_42.jpg", "James St. John, CC BY 2.0"), name: "Obsidian", rockType: "Igneous", tell: "glassy shine with no crystals",
     visualClues: [
       "Jet black and shiny like a dark mirror.",
       "No grains or crystals at all, just smooth glass.",
@@ -79,7 +97,7 @@ export const SPECIMENS: Specimen[] = [
     realWorldUse: "Ancient arrowheads and modern surgical scalpels.",
   },
   {
-    id: "sandstone", name: "Sandstone", rockType: "Sedimentary", tell: "rounded sand grains you can feel",
+    id: "sandstone", ...photo("Coarse-grained_sandstone_(Allensville_Member,_Logan_Formation,_Lower_Mississippian;_Fallsburg_North_Outcrop,_Licking_County,_Ohio,_USA)_(29683695662).jpg", "James St. John, CC BY 2.0"), name: "Sandstone", rockType: "Sedimentary", tell: "rounded sand grains you can feel",
     visualClues: [
       "Tan to orange and gritty to the touch.",
       "Made of rounded sand grains you can see, sometimes in faint stripes.",
@@ -95,7 +113,7 @@ export const SPECIMENS: Specimen[] = [
     realWorldUse: "Building stone for old cathedrals, and paving and garden walls.",
   },
   {
-    id: "limestone", name: "Limestone", rockType: "Sedimentary", tell: "fine, chalky texture that fizzes in vinegar",
+    id: "limestone", ...photo("Fossiliferous_limestone_(Lower_Mercer_Limestone,_Middle_Pennsylvanian;_Tunnel_Hill_North_Portal_Outcrop,_Coshocton_County,_Ohio,_USA)_1_(30743967351).jpg", "James St. John, CC BY 2.0"), name: "Limestone", rockType: "Sedimentary", tell: "fine, chalky texture that fizzes in vinegar",
     visualClues: [
       "Pale cream or light gray with a dull, chalky look.",
       "Very fine-grained, sometimes with tiny shell fragments.",
@@ -111,7 +129,7 @@ export const SPECIMENS: Specimen[] = [
     realWorldUse: "Cement, the Great Pyramids' outer casing and garden lime.",
   },
   {
-    id: "shale", name: "Shale", rockType: "Sedimentary", tell: "thin crumbly layers of mud",
+    id: "shale", ...photo("Black_shale_with_burrow_(Sunbury_Shale,_Lower_Mississippian;_Black_Lick_Creek,_Reynoldsburg,_Ohio)_2_(46500723145).jpg", "James St. John, CC BY 2.0"), name: "Shale", rockType: "Sedimentary", tell: "thin crumbly layers of mud",
     visualClues: [
       "Dull gray and thin, with a flat look.",
       "Made of mud-sized particles stacked in very thin layers.",
@@ -126,7 +144,7 @@ export const SPECIMENS: Specimen[] = [
     realWorldUse: "Brick and tile making, and a home for well-preserved fossils.",
   },
   {
-    id: "marble", name: "Marble", rockType: "Metamorphic", tell: "sugary interlocking crystals with swirly veins",
+    id: "marble", ...photo("Danby_White_Marble_(Shelburne_Formation,_Pennsylvanian_metamorphism_of_Ordovician_limestones;_Danby,_Vermont,_USA)_(14805330145).jpg", "James St. John, CC BY 2.0"), name: "Marble", rockType: "Metamorphic", tell: "sugary interlocking crystals with swirly veins",
     visualClues: [
       "White or pale, sometimes with gray swirls.",
       "Sparkly crystals that look like sugar, with no fossils or grains.",
@@ -141,7 +159,7 @@ export const SPECIMENS: Specimen[] = [
     realWorldUse: "Sculptures, floors and famous buildings like the Taj Mahal.",
   },
   {
-    id: "slate", name: "Slate", rockType: "Metamorphic", tell: "hard, smooth flat sheets",
+    id: "slate", ...photo("Slate_(Biwabik_Iron-Formation,_Paleoproterozoic,_~1.878_Ga;_Thunderbird_Mine,_Mesabi_Iron_Range,_Minnesota,_USA)_4_(33824259464).jpg", "James St. John, CC BY 2.0"), name: "Slate", rockType: "Metamorphic", tell: "hard, smooth flat sheets",
     visualClues: [
       "Dark blue-gray and very flat.",
       "The grains are microscopic, so the surface looks smooth and slightly dull.",
@@ -156,7 +174,7 @@ export const SPECIMENS: Specimen[] = [
     realWorldUse: "Roof tiles, chalkboards and pool tables.",
   },
   {
-    id: "gneiss", name: "Gneiss", rockType: "Metamorphic", tell: "coarse light and dark stripes",
+    id: "gneiss", ...photo("Gneiss_1_(16310656713).jpg", "James St. John, CC BY 2.0"), name: "Gneiss", rockType: "Metamorphic", tell: "coarse light and dark stripes",
     visualClues: [
       "Gray with wavy light and dark stripes.",
       "Coarse crystals sorted into bands, and the bands can look folded.",
@@ -169,58 +187,46 @@ export const SPECIMENS: Specimen[] = [
     formationStory: "Deep in a mountain belt, intense heat and squeezing pushed the crystals into stripes without melting the rock.",
     realWorldUse: "Crushed for road base and cut for building facades and countertops.",
   },
-];
-
-export type DiagramId = "strata" | "tectonics" | "mohs";
-
-export interface FieldGuide {
-  id: string;
-  tab: string;
-  title: string;
-  tagline: string;
-  analogy: string;
-  ordered: boolean;
-  points: { title: string; text: string }[];
-  takeaway: string;
-  diagram: DiagramId;
-}
-
-export const FIELD_GUIDES: FieldGuide[] = [
   {
-    id: "stratigraphy", tab: "Layers", title: "How to Read Layers (Stratigraphy)", diagram: "strata", ordered: false,
-    tagline: "A cliff face is a stack of pages in Earth's diary.",
-    analogy: "Like a pile of laundry: the shirt at the bottom went in first.",
-    points: [
-      { title: "Bottom is oldest", text: "New sediment lands on top of old, so deeper layers are usually older." },
-      { title: "Layers start flat", text: "Mud and sand settle level. A tilted layer was pushed later." },
-      { title: "Fossils are clocks", text: "The same fossil in two places means those layers formed in the same era." },
-      { title: "Cuts are newer", text: "A crack or a vein of magma must be younger than the layers it slices through." },
+    id: "quartz", ...photo("Quartz_crystal_(32511707075).jpg", "James St. John, CC BY 2.0"), name: "Quartz", rockType: "Mineral", tell: "glassy six-sided crystals harder than steel",
+    visualClues: [
+      "Clear, milky white or smoky, with a glassy shine.",
+      "Crystals often form six-sided prisms with pointed tips.",
+      "It scratches glass and steel, and breaks in curved, shell-like chips instead of flat faces.",
     ],
-    takeaway: "To read a cliff, start at the bottom and work upward through time.",
+    cssPattern: {
+      backgroundColor: "#E4E1DA",
+      backgroundImage: "linear-gradient(60deg, rgba(255,255,255,0.75) 0 12%, transparent 12% 100%), repeating-linear-gradient(120deg, rgba(150,160,175,0.28) 0 2px, transparent 2px 15px)",
+    },
+    formationStory: "Silica-rich water or magma slowly deposited silicon dioxide in cracks and cavities, letting crystals grow with six sides.",
+    realWorldUse: "Watch crystals, glass making, sandpaper grit, and the main mineral of beach sand.",
   },
   {
-    id: "tectonics", tab: "Plates", title: "Why Continents Move (Plate Tectonics)", diagram: "tectonics", ordered: false,
-    tagline: "Earth's outer shell is cracked into giant slabs called tectonic plates that creep around.",
-    analogy: "Like a cracked eggshell floating on a slowly simmering pot.",
-    points: [
-      { title: "Pulling apart", text: "Magma rises into the gap and builds new crust, as in Iceland." },
-      { title: "Pushing together", text: "One plate crumples up into mountains or dives under the other (subduction), making volcanoes. The Himalayas and Andes are examples." },
-      { title: "Sliding past", text: "Plates grind sideways and stick, then snap. This causes earthquakes along faults like the San Andreas." },
-      { title: "Slow but sure", text: "Plates move a few centimeters a year, about as fast as your fingernails grow." },
+    id: "pyrite", ...photo("Cubicpyrite.jpg", "Anescient, public domain"), name: "Pyrite", rockType: "Mineral", tell: "brassy metallic cubes with a greenish-black streak",
+    visualClues: [
+      "Brassy gold color with a bright metallic shine.",
+      "Forms blocky cubes, sometimes with fine parallel lines on the faces.",
+      "Its powder streak is greenish-black, and it is too hard to scratch with a steel nail, unlike real gold.",
     ],
-    takeaway: "Most earthquakes and volcanoes happen at the edges of plates.",
+    cssPattern: {
+      backgroundColor: "#B8962E",
+      backgroundImage: "linear-gradient(135deg, rgba(255,240,150,0.6), transparent 40%), repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0 1px, transparent 1px 12px), repeating-linear-gradient(90deg, rgba(0,0,0,0.12) 0 1px, transparent 1px 12px)",
+    },
+    formationStory: "Iron and sulfur combined in hot, watery fluids underground, growing cubes in veins and sedimentary rocks.",
+    realWorldUse: "Called fool's gold, it is a source of sulfur and a favorite for mineral collectors.",
   },
   {
-    id: "minerals", tab: "Minerals", title: "5 Tests to ID Any Mineral", diagram: "mohs", ordered: true,
-    tagline: "You don't need a lab. A coin, a nail and a tile will get you far.",
-    analogy: "Like a detective's checklist: no single clue solves it, but five together do.",
-    points: [
-      { title: "Scratch test (hardness)", text: "Try to scratch it with your fingernail, a coin, then a steel knife. The first one that works places it on the Mohs scale." },
-      { title: "Streak test", text: "Drag it across unglazed tile. The color of the powder can differ from the color of the mineral." },
-      { title: "Luster", text: "Does it shine like metal, glass, pearl, or look dull like clay?" },
-      { title: "Break pattern", text: "Does it split along flat faces (cleavage) or break in curves and jagged pieces (fracture)?" },
-      { title: "Special tricks", text: "Vinegar fizzes on calcite, a magnet grabs magnetite, and halite tastes salty." },
+    id: "calcite", ...photo("Calcite_(Cave-in-Rock_Mining_District,_Illinois,_USA)_3_(42590140555).jpg", "James St. John, CC BY 2.0"), name: "Calcite", rockType: "Mineral", tell: "slanted box-shaped cleavage and a vinegar fizz",
+    visualClues: [
+      "Colorless, white or honey-yellow, often see-through.",
+      "It splits into slanted, box-like pieces with flat, shiny faces.",
+      "A drop of vinegar makes it fizz, and a coin can scratch it.",
     ],
-    takeaway: "Hardness plus streak solves most beginner mysteries.",
+    cssPattern: {
+      backgroundColor: "#EFE6D2",
+      backgroundImage: "linear-gradient(60deg, rgba(255,255,255,0.65) 0 20%, transparent 20% 45%), linear-gradient(120deg, rgba(210,180,120,0.3) 0 14%, transparent 14% 100%)",
+    },
+    formationStory: "Calcium carbonate came out of water in caves, seas and veins, growing crystals that split along three slanted planes.",
+    realWorldUse: "The main ingredient of limestone and marble, and used in cement, antacids and soil conditioner.",
   },
 ];

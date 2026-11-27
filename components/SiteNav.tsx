@@ -7,7 +7,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 const LINKS = [
   { id: "rock-cycle", label: "Simulator" },
   { id: "identify-lab", label: "Rock Lab" },
-  { id: "field-guides", label: "Field Guides" },
+  { id: "knowledge-hub", label: "Knowledge Hub" },
 ];
 
 export default function SiteNav() {

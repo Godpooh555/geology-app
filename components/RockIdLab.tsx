@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Check, Eye, Flame, RotateCcw, Trophy, X } from "lucide-react";
+import Image from "next/image";
+import { ArrowRight, Camera, Check, ExternalLink, Eye, Flame, RotateCcw, Shapes, Trophy, X } from "lucide-react";
 import { ROCK_TYPES, ROCK_TYPE_INFO, SPECIMENS, type RockType, type Specimen } from "@/data/rockLabData";
 
 import { Glossed } from "@/components/GlossaryTerm";
@@ -32,6 +33,9 @@ export default function RockIdLab() {
   const [streak, setStreak] = useState(0);
   const [best, setBest] = useState(0);
   const [done, setDone] = useState(false);
+  const [view, setView] = useState<"photo" | "schematic">("photo");
+  const [failed, setFailed] = useState<Record<string, boolean>>({});
+  const [loaded, setLoaded] = useState<Record<string, boolean>>({});
 
   useEffect(() => setOrder(shuffle(SPECIMENS)), []);
 
@@ -65,12 +69,12 @@ export default function RockIdLab() {
 
   const next = () => {
     if (i + 1 >= order.length) return setDone(true);
-    setI(i + 1); setClues(1); setPhase("type"); setTypeGuess(null); setNameGuess(null); setEarned(0);
+    setI(i + 1); setClues(1); setView("photo"); setPhase("type"); setTypeGuess(null); setNameGuess(null); setEarned(0);
   };
 
   const restart = () => {
     setOrder(shuffle(SPECIMENS));
-    setI(0); setClues(1); setPhase("type"); setTypeGuess(null); setNameGuess(null);
+    setI(0); setClues(1); setView("photo"); setPhase("type"); setTypeGuess(null); setNameGuess(null);
     setEarned(0); setScore(0); setStreak(0); setBest(0); setDone(false);
   };
 
@@ -82,7 +86,7 @@ export default function RockIdLab() {
       return { ok: true, head: `Correct! It's ${s.name}.`, body: `${info.why} The giveaway: ${s.tell}.` };
     return {
       ok: false,
-      head: `Right family, wrong rock. It's ${s.name}, not ${nameGuess?.name}.`,
+      head: `Right family, wrong specimen. It's ${s.name}, not ${nameGuess?.name}.`,
       body: `${nameGuess?.name} is known for ${nameGuess?.tell}. This specimen shows ${s.tell}.`,
     };
   };
@@ -126,16 +130,66 @@ export default function RockIdLab() {
         <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.2fr]">
           {/* Specimen + clues */}
           <div className="min-w-0 rounded-2xl border border-limestone-300 p-4 dark:border-slate-850">
-            <motion.div
-              key={s.id}
-              initial={{ opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1, boxShadow: fb ? `0 0 0 4px ${fb.ok ? "#1F8A8A" : "#B5502F"}` : "0 0 0 0px rgba(0,0,0,0)" }}
-              transition={{ duration: 0.35 }}
-              role="img"
-              aria-label="Texture preview of the mystery specimen"
-              className="h-48 rounded-xl border border-black/10 shadow-inner sm:h-60"
-              style={s.cssPattern}
-            />
+            {(() => {
+              const photoOk = !failed[s.id];
+              const showPhoto = view === "photo" && photoOk;
+              return (
+                <>
+                  <motion.div
+                    key={s.id}
+                    initial={{ opacity: 0, scale: 0.94 }}
+                    animate={{ opacity: 1, scale: 1, boxShadow: fb ? `0 0 0 4px ${fb.ok ? "#1F8A8A" : "#B5502F"}` : "0 0 0 0px rgba(0,0,0,0)" }}
+                    transition={{ duration: 0.35 }}
+                    role="img"
+                    aria-label={showPhoto ? "Photograph of the mystery specimen" : "Texture schematic of the mystery specimen"}
+                    className="relative h-52 overflow-hidden rounded-xl border border-black/10 shadow-inner sm:h-64"
+                    style={s.cssPattern}
+                  >
+                    <AnimatePresence>
+                      {showPhoto && (
+                        <motion.div key="photo" className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: loaded[s.id] ? 1 : 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
+                          <Image
+                            src={s.realImageUrl}
+                            alt=""
+                            fill
+                            unoptimized
+                            sizes="(min-width: 1024px) 480px, 100vw"
+                            className="object-cover"
+                            onLoad={() => setLoaded((l) => ({ ...l, [s.id]: true }))}
+                            onError={() => setFailed((f) => ({ ...f, [s.id]: true }))}
+                          />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </motion.div>
+
+                  <div className="mt-3 inline-flex rounded-full border border-limestone-300 p-1 text-sm dark:border-slate-850" role="group" aria-label="Specimen view">
+                    {([["photo", "Hand sample photo", Camera], ["schematic", "Texture schematic", Shapes]] as const).map(([v, label, Icon]) => (
+                      <button
+                        key={v}
+                        onClick={() => setView(v)}
+                        disabled={v === "photo" && !photoOk}
+                        aria-pressed={view === v || (v === "schematic" && !photoOk)}
+                        className={`relative inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-medium transition disabled:opacity-40 ${
+                          (view === v && (v === "schematic" || photoOk)) || (v === "schematic" && !photoOk) ? "text-limestone-50" : "hover:text-terracotta-500"
+                        }`}
+                      >
+                        {((view === v && (v === "schematic" || photoOk)) || (v === "schematic" && !photoOk)) && (
+                          <motion.span layoutId="specimen-view" className="absolute inset-0 rounded-full bg-mineral-700" transition={{ type: "spring", stiffness: 380, damping: 32 }} />
+                        )}
+                        <Icon size={14} className="relative" /> <span className="relative">{label}</span>
+                      </button>
+                    ))}
+                  </div>
+                  {!photoOk && <p className="mt-2 text-xs opacity-70">The photo could not load, so the schematic is shown instead.</p>}
+                  {fb && photoOk && (
+                    <a href={s.photoPage} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs opacity-70 hover:text-terracotta-500 hover:opacity-100">
+                      Photo: {s.photoCredit} <ExternalLink size={12} />
+                    </a>
+                  )}
+                </>
+              );
+            })()}
             <p className="mt-4 text-sm font-semibold">Clues ({clues} of 3)</p>
             <ul className="mt-2 space-y-2">
               <AnimatePresence initial={false}>
@@ -159,7 +213,7 @@ export default function RockIdLab() {
               {phase === "type" && (
                 <motion.div key="type" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }}>
                   <h3 className="font-display text-xl font-bold">Step 1: Which rock family?</h3>
-                  <div className="mt-4 grid gap-3">
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
                     {ROCK_TYPES.map((t) => (
                       <button key={t} onClick={() => guessType(t)} className="flex items-center gap-3 rounded-xl border border-limestone-300 p-4 text-left transition hover:border-terracotta-500 active:scale-[0.98] dark:border-slate-850">
                         <span className="h-4 w-4 shrink-0 rounded-full" style={{ background: ROCK_TYPE_INFO[t].color }} />
@@ -173,7 +227,7 @@ export default function RockIdLab() {
               {phase === "name" && (
                 <motion.div key="name" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }}>
                   <p className="flex items-center gap-2 text-sm font-medium text-mineral-700 dark:text-mineral-300"><Check size={16} /> Yes, it's {s.rockType}. +1 point.</p>
-                  <h3 className="mt-2 font-display text-xl font-bold">Step 2: Which {s.rockType.toLowerCase()} rock?</h3>
+                  <h3 className="mt-2 font-display text-xl font-bold">Step 2: Which {s.rockType === "Mineral" ? "mineral" : `${s.rockType.toLowerCase()} rock`}?</h3>
                   <div className="mt-4 grid gap-3 sm:grid-cols-3">
                     {SPECIMENS.filter((x) => x.rockType === s.rockType).map((x) => (
                       <button key={x.id} onClick={() => guessName(x)} className="rounded-xl border border-limestone-300 p-4 font-semibold transition hover:border-terracotta-500 active:scale-[0.98] dark:border-slate-850">

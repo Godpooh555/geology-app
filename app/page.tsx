@@ -1,7 +1,7 @@
 import Hero from "@/components/Hero";
 import RockCycle from "@/components/RockCycle";
 import RockIdLab from "@/components/RockIdLab";
-import FieldGuides from "@/components/FieldGuides";
+import KnowledgeHub from "@/components/KnowledgeHub";
 import SiteNav from "@/components/SiteNav";
 import MotionRoot from "@/components/MotionRoot";
 
@@ -13,7 +13,7 @@ export default function Home() {
         <Hero />
         <RockCycle />
         <RockIdLab />
-        <FieldGuides />
+        <KnowledgeHub />
       </main>
       <footer className="mx-auto max-w-6xl px-5 py-10 text-sm opacity-60">StrataLab. Learn geology by poking at it.</footer>
     </MotionRoot>
