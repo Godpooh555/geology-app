@@ -225,8 +225,7 @@ function StrataDiagram() {
           </pattern>
         </defs>
         <g {...press(() => setSel("tilted"))} aria-label="Tilted limestone and shale"><rect x="10" y="150" width="380" height="120" fill="url(#tilt)" {...ring("tilted")} /></g>
-        <g {...press(() => setSel("dike"))} aria-label="Granite dike"><polygon points="170,270 196,270 212,150 190,150" fill="#E7B7A4" stroke="#0E141E" strokeWidth="1.5" {...(sel === "dike" ? { stroke: "#FAF8F3", strokeWidth: 3 } : {})} /></g>
-        <g {...press(() => setSel("sandstone"))} aria-label="Flat sandstone"><rect x="10" y="95" width="380" height="55" fill="#C98B5A" {...ring("sandstone")} /><ellipse cx="300" cy="123" rx="16" ry="6" fill="#FAF8F3" stroke="#14615F" strokeWidth="2" /></g>
+        <g {...press(() => setSel("dike"))} aria-label="Granite dike"><polygon points="170,270 196,270 212,150 190,150" fill="#E7B7A4" stroke={sel === "dike" ? "#FAF8F3" : "#0E141E"} strokeWidth={sel === "dike" ? 3 : 1.5} /></g>        <g {...press(() => setSel("sandstone"))} aria-label="Flat sandstone"><rect x="10" y="95" width="380" height="55" fill="#C98B5A" {...ring("sandstone")} /><ellipse cx="300" cy="123" rx="16" ry="6" fill="#FAF8F3" stroke="#14615F" strokeWidth="2" /></g>
         <g {...press(() => setSel("gravel"))} aria-label="Gravel and soil"><rect x="10" y="40" width="380" height="55" fill="#6B4A32" {...ring("gravel")} /></g>
         <g {...press(() => setSel("unconformity"))} aria-label="Unconformity"><path d="M10 150 Q70 143 120 151 T230 149 T390 151" fill="none" stroke="#B5502F" strokeWidth={sel === "unconformity" ? 7 : 4} strokeLinecap="round" /></g>
         <g fontSize="11" fill="#FAF8F3" pointerEvents="none"><text x="18" y="72">Gravel</text><text x="18" y="126">Sandstone</text></g>
@@ -277,9 +276,8 @@ export default function KnowledgeHub() {
             tabIndex={active === x.id ? 0 : -1}
             onClick={() => select(x.id)}
             onKeyDown={(e) => onTabKey(e, i)}
-            className={`relative shrink-0 rounded-full border px-5 py-2 text-sm font-medium transition ${
-              active === x.id ? "border-transparent text-limestone-50" : "border-limestone-300 hover:border-mineral-500 dark:border-slate-850 dark:hover:border-mineral-300"
-            }`}
+            className={`relative shrink-0 rounded-full border px-5 py-2 text-sm font-medium transition ${active === x.id ? "border-transparent text-limestone-50" : "border-limestone-300 hover:border-mineral-500 dark:border-slate-850 dark:hover:border-mineral-300"
+              }`}
           >
             {active === x.id && <motion.span layoutId="hub-pill" className="absolute inset-0 rounded-full bg-mineral-700" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}
             <span className="relative">{x.tab}</span>
